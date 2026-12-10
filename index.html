@@ -288,7 +288,9 @@ main{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:10px 12px
 .pwrap{display:flex;flex-direction:column;align-items:stretch;width:100%}
 .pline{display:flex;align-items:center;justify-content:flex-end}
 .pline .chev{font-size:14px;line-height:1}
-.pdiv{height:1px;background:#2B303A;margin:5px 0}
+.pdiv{height:1px;background:#2B303A;margin:0;flex:0 0 1px}
+/* 스프린트 주말 칸: 행 높이 전체를 위칸·아래칸이 절반씩 나눠 갖고, 각 칸 글자는 그 안에서 세로 정중앙 */
+.pwrap>.pline{flex:1 1 0;min-height:0}
 .chev{color:var(--dim2);font-size:15px;font-weight:700}
 /* 일정 상단 열 헤더: R | 그랑프리 | P1 P2 P3 (행과 같은 폭·간격 위에 올린다) */
 .sched-hdr{display:flex;align-items:center;gap:7px;width:100%;padding:9px 12px;line-height:1.35;
@@ -298,6 +300,11 @@ main{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:10px 12px
 .phdr{display:grid;grid-template-columns:repeat(3,40px);gap:3px;flex:0 0 auto;text-align:center}
 /* 일반 행·스프린트 행 높이를 62px로 통일 */
 .list .rowitem{min-height:62px}
+/* 일정 스프린트 칸도 행 높이(62px) 전체를 기준으로 절반씩: 위·아래 여백 ≈ 칸↔실선 간격이 되도록
+   세로 패딩은 행 높이 계산에서 빼고(min-height가 행 높이를 잡는다), 오른쪽 칸 묶음을 행 높이까지 늘린다 */
+.list .rowitem{padding-top:0;padding-bottom:0}
+.list .rowitem .ri-right{align-self:stretch}
+.list .rowitem .ri-right>.pwrap{align-self:stretch}
 @media(min-width:700px){.list{display:grid;grid-template-columns:1fr 1fr}.sched-hdr{grid-column:1 / -1;border-bottom:1px solid #20242B}
  .rowitem{border-top:1px solid #20242B}
  .list .rowitem:nth-of-type(-n+2){border-top:0}.list .rowitem:nth-of-type(odd){border-right:1px solid #20242B}}
