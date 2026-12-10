@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="SIMPLY LOVELY">
 <meta name="description" content="F1 시즌 일정·세션별 결과·드라이버 시즌 성적을 한 화면에서 보는 모바일 웹 앱">
-<link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=2">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
 <style>
 *{box-sizing:border-box}
 :root{
@@ -429,7 +429,7 @@ table.tbl.h2ht th.cb{color:#DCE1E8}
 <body>
 <header>
   <div class="brand" data-act="home" role="button" tabindex="0" aria-label="SIMPLY LOVELY — 처음 화면으로">
-    <img class="mark-img" src="apple-touch-icon.png?v=2" alt="SIMPLY LOVELY">
+    <img class="mark-img" src="apple-touch-icon.png?v=3" alt="SIMPLY LOVELY">
     <div class="tt">
       <h1>SIMPLY LOVELY</h1>
       <div class="sub" id="hsub">FORMULA 1 SEASON CENTER</div>
@@ -3382,15 +3382,15 @@ function driverSeg(){
 function renderSearch(){
   if(S.driverTab==='h2h') return renderH2H();
   MAIN.innerHTML=driverSeg()+skeleton(4);
-  var prevRank={},curRank={},i;
+  var rank2026={},curRank={},i;
   function sortSearchList(){
-    /* 1순위 베르스타펜 · 2순위 직전 연도 순위 · 3순위(루키) 올해 순위 */
+    /* 1순위 베르스타펜 · 2순위 2026 드라이버 챔피언십 순위 · 3순위(2026에 없는 과거 드라이버) 해당 연도 순위 */
     SEARCH_LIST.sort(function(a,b){
-      var at=a.driverId==='max_verstappen'?0:(prevRank[a.driverId]?1:2);
-      var bt=b.driverId==='max_verstappen'?0:(prevRank[b.driverId]?1:2);
+      var at=a.driverId==='max_verstappen'?0:(rank2026[a.driverId]?1:2);
+      var bt=b.driverId==='max_verstappen'?0:(rank2026[b.driverId]?1:2);
       if(at!==bt) return at-bt;
-      var ar=at===1?prevRank[a.driverId]:(at===2?(curRank[a.driverId]||999):0);
-      var br=bt===1?prevRank[b.driverId]:(bt===2?(curRank[b.driverId]||999):0);
+      var ar=at===1?rank2026[a.driverId]:(at===2?(curRank[a.driverId]||999):0);
+      var br=bt===1?rank2026[b.driverId]:(bt===2?(curRank[b.driverId]||999):0);
       return ar-br;
     });
   }
@@ -3403,30 +3403,30 @@ function renderSearch(){
     }
     return out;
   }
+  var reqYear=S.year,reqTab=S.driverTab;
   return getStandings(S.year).then(function(st){
     SEARCH_LIST=st.drivers.slice();
     for(i=0;i<SEARCH_LIST.length;i++) curRank[SEARCH_LIST[i].driverId]=SEARCH_LIST[i].pos||(i+1);
+    if(+reqYear===+CUR_YEAR){
+      for(i=0;i<SEARCH_LIST.length;i++) rank2026[SEARCH_LIST[i].driverId]=SEARCH_LIST[i].pos||(i+1);
+      return;
+    }
+    /* 과거 연도를 볼 때도 2026 드라이버 챔피언십 순위를 우선 적용 (못 받아오면 그해 순위 유지) */
+    return getStandings(CUR_YEAR).then(function(s26){
+      if(!s26 || !s26.drivers) return;
+      for(i=0;i<s26.drivers.length;i++){
+        var d26=s26.drivers[i];
+        if(d26 && d26.driverId) rank2026[d26.driverId]=d26.pos||(i+1);
+      }
+    },function(){});
+  }).then(function(){
+    if(reqTab==='h2h' || S.view!=='search' || +S.year!==+reqYear) return;
     sortSearchList();
     var chips=chipHTML();
     MAIN.innerHTML=driverSeg()+'<div class="secttl">드라이버 검색 <span class="dim">'+S.year+' 시즌 전체 성적</span></div>'+
       '<div class="searchbox"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'+
-      '<input id="q" type="search" inputmode="search" autocomplete="off" placeholder="노리스 · NOR · 베르스타펜 · 안토넬리" value=""></div>'+
+      '<input id="q" type="search" inputmode="search" autocomplete="off" placeholder="MAX 막스 베르스타펜" value=""></div>'+
       '<div class="chips">'+chips+'</div><div id="sres"></div>';
-    /* 직전 연도 순위를 받아오면 칩 순서를 다시 정렬 (실패하면 올해 순위 유지) */
-    getStandings(S.year-1).then(function(prev){
-      if(!prev || !prev.drivers || !prev.drivers.length) return;
-      var k,pd;
-      for(k=0;k<prev.drivers.length;k++){
-        pd=prev.drivers[k];
-        if(pd && pd.driverId) prevRank[pd.driverId]=pd.pos||(k+1);
-      }
-      sortSearchList();
-      var box=document.querySelector('#main .chips');
-      if(!box) return;
-      box.innerHTML=chipHTML();
-      var q=document.getElementById('q');
-      if(q && q.value) onSearchInput(q.value);
-    },function(){});
   }).catch(function(e){ MAIN.innerHTML=errBox(e.message||String(e)); });
 }
 function normalizeQ(s){ return String(s||'').toLowerCase().replace(/\s+/g,''); }
