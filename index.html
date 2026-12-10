@@ -225,6 +225,8 @@ main{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:10px 12px
 .pvbg:active,.bak:active{background:#232830;color:#fff;border-color:#4A505C}
 /* 그리드 카드 오른쪽 서킷명: 복귀·직전연도 버튼이 함께 떠도 한 줄 안에서 말줄임 */
 .summary .cr{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 1:1 비교 카드 머리글: 시즌 넘기기 알약 묶음(알약 자체는 .pvbg 스타일 그대로, 사이 간격만 5px) */
+.summary .h2hyr{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto}
 .summary .wn{display:inline-flex;align-items:center;gap:5px;min-width:0}
 .summary .wn .lb{flex:0 0 auto;color:var(--dim2);font-size:10.5px;font-weight:800;letter-spacing:0}
 .summary .wn .bar{height:12px;border-radius:2px}
@@ -3738,6 +3740,40 @@ function h2hScoreRow(label,va,vb,colA,colB){
       '<i style="width:'+(100-pa)+'%;background:'+(tot?colB:'#2A2F38')+'"></i>'+
     '</div></div>';
 }
+/* 1:1 비교 카드 머리글의 시즌 넘기기 알약
+   표시 범위: 내장 시즌 데이터가 있는 H2H_YMIN ~ H2H_YMAX 사이에서만 노출한다.
+   (2021에서는 왼쪽 알약 숨김, H2H_YMAX 해에서는 오른쪽 알약 숨김, 범위 밖 연도는 둘 다 숨김)
+   이후 시즌 데이터를 넣을 때는 H2H_YMAX만 올리면 된다. */
+var H2H_YMIN=2021, H2H_YMAX=CUR_YEAR;
+var H2HBUSY=false;      /* 연속 클릭으로 두 해를 건너뛰지 않게 하는 중복 클릭 잠금 */
+var H2HAT=0;            /* 마지막 시즌 이동 시각(짧은 간격의 두 번째 탭 무시) */
+var H2HKEEP=null;       /* 연도 이동 전 스크롤 위치(이동 후 같은 자리를 지키기 위해) */
+function h2hYearNav(){
+  var y=+S.year,h='';
+  if(!y||y<H2H_YMIN||y>H2H_YMAX) return '';
+  if(y>H2H_YMIN) h+='<button class="pvbg" data-act="h2hYear" data-year="'+(y-1)+'" aria-label="'+(y-1)+' 시즌 1:1 비교 보기">‹ '+(y-1)+'</button>';
+  if(y<H2H_YMAX) h+='<button class="pvbg" data-act="h2hYear" data-year="'+(y+1)+'" aria-label="'+(y+1)+' 시즌 1:1 비교 보기">'+(y+1)+' ›</button>';
+  return h?'<span class="h2hyr">'+h+'</span>':'';
+}
+/* 알약으로 시즌을 넘긴다: 보던 탭(드라이버)·서브탭(1:1 비교)을 그대로 두고 그 해 스코어로 다시 그린다.
+   비교 선수는 renderH2H의 S.h2hYear!==S.year 로직이 그 시즌 1위 vs 2위로 자동 재설정한다. */
+function h2hSwitchYear(y){
+  if(H2HBUSY||!y||y===S.year||y<H2H_YMIN||y>H2H_YMAX) return;
+  if(Date.now()-H2HAT<350) return;   /* 두 번 튀는 탭 방지 */
+  H2HAT=Date.now();
+  H2HBUSY=true;
+  var keep=window.pageYOffset||document.documentElement.scrollTop||0;
+  S.year=y; S.autoHome=false; S.round=0; S.gridMode='race';
+  S.driverTab='h2h';
+  GRID.data=null; GRID.race=null;
+  closeH2HSheet();
+  H2HKEEP=keep;
+  renderYears();   /* 상단 연도 칩 활성 상태 */
+  navActive();
+  var done=function(){ H2HBUSY=false; };
+  var p=renderH2H();
+  if(p&&p.then) p.then(done,done); else done();
+}
 function renderH2H(){
   MAIN.innerHTML=driverSeg()+skeleton(6);
   return Promise.all([getStandings(S.year),getRaces(S.year),getSeasonMap(S.year,'race'),getSeasonMap(S.year,'quali')])
@@ -3772,9 +3808,9 @@ function renderH2H(){
       '<div class="h2hvs">VS</div>'+h2hPickCard('b',B,colB)+'</div>'+
       '<div class="h2htools"><button class="h2htool" data-act="h2hSwap">⇄ 좌우 바꾸기</button>'+
       '<button class="h2htool" data-act="h2hMate">팀메이트로 비교</button></div></div>';
-    /* 시즌 맞대결 스코어 */
+    /* 시즌 맞대결 스코어: 제목 · 시즌 넘기기 알약 2개 · {n}R 기준이 한 줄 */
     h+='<div class="card pad"><div class="summary"><b>시즌 맞대결 스코어</b><span class="sp"></span>'+
-      '<span class="cr">'+c.done+'R 기준</span></div>'+
+      h2hYearNav()+'<span class="cr">'+c.done+'R 기준</span></div>'+
       h2hScoreRow('퀄리파잉 맞대결',c.qA,c.qB,colA,colBbar)+
       h2hScoreRow('레이스 맞대결',c.rA,c.rB,colA,colBbar)+
       h2hScoreRow('챔피언십 포인트',A.points,B.points,colA,colBbar)+
@@ -3801,6 +3837,14 @@ function renderH2H(){
     h+='<div class="footnote">'+S.year+' 시즌 완료 라운드 '+c.done+'개 기준 · 두 선수 모두 예선·레이스 기록이 있는 라운드에서 맞대결 집계<br>'+
       'DNF = 리타이어 · DNS = 불참 · DSQ = 실격 · 행을 누르면 해당 그랑프리 결과로 이동</div>';
     MAIN.innerHTML=h;
+    /* 시즌 알약으로 넘어온 경우: 새로 그린 카드에서도 보던 자리를 그대로 지킨다 */
+    if(H2HKEEP!=null){
+      var keep=H2HKEEP; H2HKEEP=null;
+      try{
+        var maxY=Math.max(0,(document.documentElement.scrollHeight||0)-window.innerHeight);
+        window.scrollTo(0,Math.min(keep,maxY));
+      }catch(e){}
+    }
   }).catch(function(e){ MAIN.innerHTML=driverSeg()+errBox(e.message||String(e)); });
 }
 /* 드라이버 선택 시트 */
@@ -4008,6 +4052,12 @@ document.addEventListener('click',function(ev){
     else if(act==='statYears'){ S.statYears=+b.getAttribute('data-n')===2?2:3; renderStats(); }
     else if(act==='statMetric'){ S.statMetric=b.getAttribute('data-m')==='win'?'win':'pole'; renderStats(); }
     else if(act==='driverTab'){ S.driverTab=b.getAttribute('data-tab'); render(); }
+    else if(act==='h2hYear'){
+      /* 1:1 비교 시즌 알약: 이미 다시 그려져 화면에서 빠진 버튼이면 무시하고,
+         같은 해·잠금 중·범위 밖이면 아무 것도 하지 않는다 */
+      if(!document.body.contains(b)) return;
+      h2hSwitchYear(+b.getAttribute('data-year'));
+    }
     else if(act==='h2hSheet'){ openH2HSheet(b.getAttribute('data-side')); }
     else if(act==='h2hClose'){ closeH2HSheet(); }
     else if(act==='h2hPick'){
