@@ -306,7 +306,7 @@ table.tbl.st{table-layout:fixed}
 .tbl.st th.l{text-align:left;padding-left:9px}
 .tbl.st th.cur{color:#D3D8DF}
 .tbl.st td{text-align:center;padding:9px 4px}
-.tbl.st td.sr{font-weight:900;font-size:11.5px;color:var(--dim2);letter-spacing:-.02em}
+.tbl.st td.sr{font-weight:500;font-size:11.5px;color:var(--dim2);letter-spacing:-.02em}
 .tbl.st td.sg{text-align:left;padding-left:9px;font-weight:800;font-size:12.5px;color:#F2F3F5;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 폴·우승 셀: 팀 컬러 바 + 3글자 코드 */
@@ -3307,7 +3307,7 @@ function statSeasonHTML(){
     var rows='',i;
     for(i=0;i<st.rounds.length;i++){
       var o=st.rounds[i];
-      rows+='<tr><td class="sr">R'+pad2(o.round)+'</td><td class="sg">'+esc(o.name)+'</td>'+
+      rows+='<tr><td class="sr">'+o.round+'</td><td class="sg">'+esc(o.name)+'</td>'+
         '<td>'+statDrv(o.pole)+'</td><td>'+statDrv(o.win)+'</td><td>'+statBadge(o)+'</td></tr>';
     }
     if(!rows) return '<div class="secttl">폴 포지션 · 우승 기록</div>'+noteBox(S.year+' 시즌 기록 없음','아직 종료된 그랑프리가 없습니다. 경기가 끝나면 폴·우승 기록이 표시됩니다.');
