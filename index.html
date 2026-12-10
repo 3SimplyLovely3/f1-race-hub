@@ -3903,6 +3903,17 @@ document.addEventListener('click',function(ev){
     else if(act==='nav'){
       var v=b.getAttribute('data-view');
       BACK=[];
+      /* 같은 탭(또는 드라이버 상세에서 드라이버)을 다시 누르면 최신 시즌의 기본 화면으로 복귀 */
+      var sameTab=(S.view===v)||(v==='search'&&S.view==='driver');
+      if(sameTab){
+        GRID.data=null; GRID.race=null; S.gridMode='race';
+        S.year=CUR_YEAR; S.view=v; S.round=0; S.session='race';
+        S.driverId=null; S.driverCode=null; closeH2HSheet();
+        S.autoHome=(v==='race');   /* 최신 경기: 지금 시각 기준 가장 최근에 끝난 세션으로 */
+        render();
+        try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){}
+        return;
+      }
       if(v==='race' && S.view!=='race' && !S.autoHome){ S.session='race'; }
       S.view=v; render();
     }
