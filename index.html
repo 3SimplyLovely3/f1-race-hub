@@ -4132,7 +4132,7 @@ document.addEventListener('click',function(ev){
          현재 연도에서는 지금 시각 기준 가장 최근에 끝난 세션으로 자동 진입(autoHome) */
       BACK=[]; GRID.data=null; GRID.race=null; S.gridMode='race';
       S.year=CUR_YEAR; S.view='race'; S.session='race'; S.round=0; S.autoHome=true;
-      S.h2hManual=false;
+      S.h2hManual=false; S.h2hA=null; S.h2hB=null;
       S.driverId=null; S.driverCode=null; S.standingTab='driver';
       S.driverTab='search'; S.h2hA=null; S.h2hB=null; closeH2HSheet();
       var qEl=document.getElementById('q'); if(qEl) qEl.value='';
@@ -4146,7 +4146,7 @@ document.addEventListener('click',function(ev){
       if(sameTab){
         GRID.data=null; GRID.race=null; S.gridMode='race';
         S.year=CUR_YEAR; S.view=v; S.round=0; S.session='race';
-        S.driverId=null; S.driverCode=null; S.h2hManual=false; closeH2HSheet();
+        S.driverId=null; S.driverCode=null; S.h2hManual=false; S.h2hA=null; S.h2hB=null; closeH2HSheet();
         S.autoHome=(v==='race');   /* 최신 경기: 지금 시각 기준 가장 최근에 끝난 세션으로 */
         render();
         try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){}
