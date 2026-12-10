@@ -3435,7 +3435,7 @@ function renderSearch(){
     var chips=chipHTML();
     MAIN.innerHTML=driverSeg()+'<div class="secttl">드라이버 검색 <span class="dim">'+S.year+' 시즌 전체 성적</span></div>'+
       '<div class="searchbox"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'+
-      '<input id="q" type="search" inputmode="search" autocomplete="off" placeholder="MAX 막스 베르스타펜" value=""></div>'+
+      '<input id="q" type="search" inputmode="search" autocomplete="off" placeholder="MAX · 막스 · 베르스타펜" value=""></div>'+
       '<div class="chips">'+chips+'</div><div id="sres"></div>';
   }).catch(function(e){ MAIN.innerHTML=errBox(e.message||String(e)); });
 }
