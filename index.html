@@ -338,13 +338,11 @@ table.tbl.st{table-layout:fixed}
   font-size:12.5px;letter-spacing:.02em;line-height:1.2;white-space:nowrap}
 .std i{display:block;width:3px;height:11px;border-radius:2px;flex:0 0 3px}
 .std.none{color:var(--dim2);font-weight:700}
-/* 비고 배지: 글자를 정확히 가운데에 둔다 */
-.stb{display:inline-flex;align-items:center;justify-content:center;min-width:50px;padding:3px 7px;
-  border-radius:6px;border:1px solid transparent;font-size:10.5px;font-weight:900;font-style:normal;
-  letter-spacing:-.01em;line-height:1.25;white-space:nowrap;text-align:center}
-.stb.gold{background:rgba(255,210,74,.15);border-color:rgba(255,210,74,.34);color:#FFD24A}
-.stb.green{background:rgba(0,210,106,.13);border-color:rgba(0,210,106,.3);color:#43E08C}
-.stb.blue{background:rgba(90,152,255,.15);border-color:rgba(90,152,255,.34);color:#7BB0FF}
+/* 비고 열: 알약 박스 없이 글자만(세로 가운데 정렬), 폴투윈만 금색 */
+.stb{display:inline-flex;align-items:center;justify-content:center;min-width:0;padding:0;
+  font-size:11px;font-weight:900;font-style:normal;letter-spacing:-.01em;line-height:1.25;
+  white-space:nowrap;text-align:center;color:var(--txt)}
+.stb.gold{color:#FFD24A}
 
 /* ---------- search ---------- */
 .searchbox{position:relative;margin-bottom:10px}
@@ -371,17 +369,31 @@ table.tbl.st{table-layout:fixed}
 .dhd .db{margin-top:3px;font-size:11px;font-weight:700;color:var(--dim);letter-spacing:.01em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line)}
-/* 드라이버 상세: 우승·폴 포지션 좌우 2단 카드(제목에 숫자 없음, 0회는 -) */
-.hl{display:grid;grid-template-columns:1fr 1fr}
+/* 드라이버 상세 하이라이트: 1행 우승·2위·3위(3열) / 2행 폴·패스티스트 랩(2열) / 3행 스프린트 3칸(3열)
+   카드 하나 안에서 행 사이는 가로선, 칸 사이는 세로선 1px로만 나눈다(제목에 숫자 없음, 0회는 -) */
+.hl{display:block}
+.hlrow{display:grid}
+.hlrow+.hlrow{border-top:1px solid var(--line)}
+.hlrow.c3{grid-template-columns:repeat(3,1fr)}
+.hlrow.c2{grid-template-columns:1fr 1fr}
 .hlc{padding:11px 10px 12px;min-width:0;text-align:center}
+.hlrow.c3 .hlc{padding:11px 3px 12px}
 .hlc+.hlc{border-left:1px solid var(--line)}
-.hlt{font-size:13px;font-weight:900;letter-spacing:-.01em;line-height:1.2;margin-bottom:6px}
+.hlt{font-size:13px;font-weight:900;letter-spacing:-.01em;line-height:1.2;margin-bottom:6px;white-space:nowrap}
+.hlrow.c3 .hlt{font-size:12px;letter-spacing:-.02em}
 .hlt.g{color:#F5A623}
+.hlt.s2{color:#C9D1D9}
+.hlt.s3{color:#D98A54}
 .hlt.p{color:#CA99F2}
+.hlt.fl{color:#E06CFF}
+.hlt.sp{color:#98A0AB}
 .hi{display:block;width:100%;padding:0;font-size:12.5px;font-weight:700;color:#E8EAEE;
   line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.hlrow.c3 .hi{font-size:11px;line-height:1.65;letter-spacing:-.02em}
+.hlrow.c2 .hi{font-size:12px;line-height:1.6}
 .hi:active{color:#fff}
 .hle{font-size:12.5px;font-weight:700;color:var(--dim2);line-height:1.55}
+.hlrow.c3 .hle{font-size:11px;line-height:1.65}
 .stat{background:#181A20;padding:11px 6px;text-align:center}
 .stat .v{font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
 .stat .k{font-size:9.5px;color:var(--dim2);font-weight:800;letter-spacing:.08em;margin-top:3px;text-transform:uppercase}
@@ -3692,14 +3704,14 @@ function statDrv(d){
   if(!d || !d.code) return '<span class="std none">—</span>';
   return '<span class="std"><i style="background:'+teamColor(d.teamId)+'"></i>'+esc(d.code)+'</span>';
 }
-/* 비고: 폴=우승 → 골드 / 우승자가 1번 그리드 → 초록 / 그 외는 출발 그리드 P# (파랑) */
+/* 비고: 폴=우승 → 폴투윈(금색) / 우승자가 1번 그리드 → 1G 우승 / 그 외는 출발 그리드 P# (박스 없이 글자만) */
 function statBadge(o){
   if(!o || !o.win || !o.win.code) return '<span class="std none">—</span>';
-  if(o.pole && o.pole.code && (o.pole.driverId||o.pole.code)===(o.win.driverId||o.win.code)) return '<i class="stb gold">폴 우승</i>';
+  if(o.pole && o.pole.code && (o.pole.driverId||o.pole.code)===(o.win.driverId||o.win.code)) return '<i class="stb gold">폴투윈</i>';
   var g=String(o.win.grid==null?'':o.win.grid);
-  if(g==='1') return '<i class="stb green">1G 우승</i>';
+  if(g==='1') return '<i class="stb">1G 우승</i>';
   var n=parseInt(g,10);
-  if(n>1) return '<i class="stb blue">P'+n+'</i>';
+  if(n>1) return '<i class="stb">P'+n+'</i>';
   return '<span class="std none">—</span>';
 }
 function statMode(){ return S.statMode==='compare'?'compare':'season'; }
@@ -3924,7 +3936,10 @@ function renderDriver(){
       if(rr && num(rr.FastestLap&&rr.FastestLap.rank)===1) fls++;
       points+=rPts+sPts;
       if(rr||qq||ss) part++;
-      cells.push({round:r.round,race:r,rPos:rPos,rPts:rPts,qPos:qPos,sPos:sPos,sPts:sPts,sGrid:sGrid,hasSprint:!!ss,status:rr?rr.status:'',posText:rr?rr.positionText:'',sStatus:ss?ss.status:'',sPosText:ss?ss.positionText:''});
+      /* 패스티스트 랩은 본선·스프린트 모두 FastestLap.rank === 1(표의 보라색 FL 배지와 같은 기준) */
+      var rFL=!!(rr && num(rr.FastestLap&&rr.FastestLap.rank)===1);
+      var sFL=!!(ss && num(ss.FastestLap&&ss.FastestLap.rank)===1);
+      cells.push({round:r.round,race:r,rPos:rPos,rPts:rPts,qPos:qPos,sPos:sPos,sPts:sPts,sGrid:sGrid,rFL:rFL,sFL:sFL,hasSprint:!!ss,status:rr?rr.status:'',posText:rr?rr.positionText:'',sStatus:ss?ss.status:'',sPosText:ss?ss.positionText:''});
     }
     // 그 연도에 출전 기록이 없으면(대뷔 전 시즌 등) 최신 경기로 올리지 않고 상세 화면 안에서 안내만 보여준다
     if(!races.length){
@@ -3966,20 +3981,31 @@ function renderDriver(){
         '<div class="stat"><div class="v">'+part+'</div><div class="k">출전 라운드</div></div>'+
         '<div class="stat"><div class="v">'+fls+'</div><div class="k">패스티스트 랩</div></div>'+
       '</div></div>';
-    // 우승 & 폴 포지션: 좌우 2단 카드(숫자 표기 없음, 0회는 '-', 항상 렌더)
-    var winList=[],poleList=[],wi;
+    // 하이라이트: 1행 우승·2위·3위 / 2행 폴·패스티스트 랩 / 3행 스프린트 우승·폴·FL (숫자 표기 없음, 0회는 '-', 항상 렌더)
+    var HL={win:[],p2:[],p3:[],pole:[],fl:[],sw:[],spole:[],sfl:[]},wi;
     for(wi=0;wi<cells.length;wi++){
-      if(cells[wi].rPos===1) winList.push(cells[wi]);
-      if(cells[wi].qPos===1) poleList.push(cells[wi]);
+      var cc=cells[wi];
+      if(cc.rPos===1) HL.win.push(cc);
+      if(cc.rPos===2) HL.p2.push(cc);
+      if(cc.rPos===3) HL.p3.push(cc);
+      if(cc.qPos===1) HL.pole.push(cc);
+      if(cc.rFL) HL.fl.push(cc);
+      if(cc.sPos===1) HL.sw.push(cc);
+      if(cc.sGrid===1) HL.spole.push(cc);      /* 스프린트는 그리드 1번 = 스프린트 폴(SQ 결과가 그리드에 반영) */
+      if(cc.sFL) HL.sfl.push(cc);
     }
     function hlCol(titleCls,title,list,sess){
       var out='',k;
       for(k=0;k<list.length;k++){
-        out+='<button class="hi" data-act="openRace" data-round="'+list[k].round+'" data-sess="'+sess+'">'+esc(gpKo(list[k].race))+'</button>';
+        out+='<button class="hi" data-act="openRace" data-round="'+list[k].round+'" data-sess="'+sess+'">'+esc(list[k].round+'R '+gpKo(list[k].race))+'</button>';
       }
       return '<div class="hlc"><div class="hlt '+titleCls+'">'+title+'</div>'+(out||'<div class="hle">-</div>')+'</div>';
     }
-    h+='<div class="card"><div class="hl">'+hlCol('p','⏱️ 폴 포지션',poleList,'quali')+hlCol('g','🏆 우승',winList,'race')+'</div></div>';
+    h+='<div class="card"><div class="hl">'+
+      '<div class="hlrow c3">'+hlCol('g','🏆 우승',HL.win,'race')+hlCol('s2','🥈 2위',HL.p2,'race')+hlCol('s3','🥉 3위',HL.p3,'race')+'</div>'+
+      '<div class="hlrow c2">'+hlCol('p','⏱️ 폴 포지션',HL.pole,'quali')+hlCol('fl','⚡ 패스티스트 랩',HL.fl,'race')+'</div>'+
+      '<div class="hlrow c3">'+hlCol('sp','🏁 스프린트 우승',HL.sw,'sprint')+hlCol('sp','⏱️ 스프린트 폴',HL.spole,'sprint')+hlCol('sp','⚡ 스프린트 FL',HL.sfl,'sprint')+'</div>'+
+      '</div></div>';
     // 라운드 표: 일정 화면과 같은 행 틀 — 왼쪽 R·그랑프리, 오른쪽 Q·결과·PTS 3열 그리드
     h+='<div class="card rdl" style="margin-top:10px">'+
       '<div class="rdl-hd"><div class="rdl-r">R</div><div class="rdl-gp">그랑프리</div>'+
