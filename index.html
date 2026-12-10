@@ -260,12 +260,10 @@ main{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:10px 12px
 .ri-top{display:flex;align-items:center;gap:5px;font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden}
 .ri-sub{display:block;color:var(--dim2);font-size:10.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ri-right{flex:0 0 auto;display:flex;align-items:center;gap:4px;justify-content:flex-end}
-/* 일정 포디움: 박스 없는 형태(팀 컬러 바 + 순위 + 코드). 3열 고정 폭 그리드 → 모든 행에서 세로 일자 정렬 */
-.pd{display:grid;grid-template-columns:repeat(3,48px);gap:3px;align-items:center;flex:0 0 auto}
+/* 일정 포디움: 박스 없는 형태(팀 컬러 바 + 3글자 코드). 3열 고정 폭 그리드 → 모든 행에서 세로 일자 정렬 */
+.pd{display:grid;grid-template-columns:repeat(3,40px);gap:3px;align-items:center;flex:0 0 auto}
 .pdb{width:100%;min-width:0;line-height:1.15;
-  display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
-.pdb .pn{width:8px;flex:0 0 8px;text-align:center;font-size:10.5px;font-weight:700;color:var(--txt);
-  font-variant-numeric:tabular-nums}
+  display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
 .pdb .pb{width:2.5px;height:10px;border-radius:2px;flex:0 0 2.5px}
 .pdb .pc{width:25px;flex:0 0 25px;text-align:center;font-size:10.5px;font-weight:900;color:var(--txt)}
 /* 스프린트 주말: 윗줄 SPRINT + 스프린트 포디움 / 얅은 가로 실선 / 아랫줄 본선 포디움 (전체 높이는 일반 행과 동일) */
@@ -273,10 +271,19 @@ main{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:10px 12px
 .pwrap{display:flex;flex-direction:column;align-items:stretch;width:100%}
 .pline{display:flex;align-items:center;justify-content:flex-end}
 .pline .chev{font-size:14px;line-height:1}
-.pdiv{height:1px;background:#2B303A;margin:2px 0}
+.pdiv{height:1px;background:#2B303A;margin:5px 0}
 .chev{color:var(--dim2);font-size:15px;font-weight:700}
-@media(min-width:700px){.list{display:grid;grid-template-columns:1fr 1fr}.rowitem{border-top:1px solid #20242B}
- .list .rowitem:nth-child(2){border-top:0}.list .rowitem:nth-child(odd){border-right:1px solid #20242B}}
+/* 일정 상단 열 헤더: R | 그랑프리 | P1 P2 P3 (행과 같은 폭·간격 위에 올린다) */
+.sched-hdr{display:flex;align-items:center;gap:7px;width:100%;padding:9px 12px;line-height:1.35;
+  font-size:11px;font-weight:700;color:#7D8590;letter-spacing:.02em}
+.sched-hdr .rn{font-size:11px;font-weight:700;color:#7D8590;letter-spacing:.02em;line-height:1.35}
+.sched-hdr .ri-main{font-size:11px;font-weight:700;color:#7D8590}
+.phdr{display:grid;grid-template-columns:repeat(3,40px);gap:3px;flex:0 0 auto;text-align:center}
+/* 일반 행·스프린트 행 높이를 62px로 통일 */
+.list .rowitem{min-height:62px}
+@media(min-width:700px){.list{display:grid;grid-template-columns:1fr 1fr}.sched-hdr{grid-column:1 / -1;border-bottom:1px solid #20242B}
+ .rowitem{border-top:1px solid #20242B}
+ .list .rowitem:nth-of-type(-n+2){border-top:0}.list .rowitem:nth-of-type(odd){border-right:1px solid #20242B}}
 @media(min-width:700px){main{max-width:740px}}
 
 /* ---------- standings ---------- */
@@ -3077,7 +3084,7 @@ function winCell(pod){
   var h='<span class="pd">';
   for(var i=0;i<pod.length;i++){
     var p=pod[i];
-    h+='<span class="pdb"><span class="pn">'+p.pos+'</span>'+
+    h+='<span class="pdb">'+
        '<span class="pb" style="background:'+teamColor(p.teamId)+'"></span>'+
        '<span class="pc">'+esc(p.code)+'</span></span>';
   }
@@ -3133,7 +3140,10 @@ function renderSchedule(){
         '<span class="ri-right" data-win="'+r.round+'">'+schedRight(S.year,r)+'</span></button>';
     }
     MAIN.innerHTML='<div class="secttl">'+S.year+' 시즌 <span class="dim">'+races.length+'개 그랑프리 · 완료 '+races.filter(isDone).length+'</span></div>'+
-      '<div class="card list">'+rows+'</div>'+
+      '<div class="card list">'+
+      '<div class="sched-hdr"><span class="rn">R</span><span class="ri-main">그랑프리</span>'+
+        '<span class="ri-right"><span class="phdr"><span>P1</span><span>P2</span><span>P3</span></span></span></div>'+
+      rows+'</div>'+
       '<div class="footnote">데이터 · Jolpica F1 API / OpenF1 API<br>연습주행·스프린트 슈팅 기록은 2023 시즌부터 제공</div>';
     fillScheduleWinners();
   }).catch(function(e){ MAIN.innerHTML=errBox(e.message||String(e)); });
