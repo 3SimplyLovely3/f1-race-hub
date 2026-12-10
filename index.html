@@ -143,6 +143,23 @@ main{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:10px 12px
 .gracc .grr{margin-top:5px;text-align:left;word-break:keep-all}
 .gracc .grsrc{margin-top:4px;font-size:10.5px;color:#7C8594;font-weight:700;text-align:left}
 
+/* ---------- 레이스·스프린트 결과: 패널티 배지 + 사유 아코디언(1번 안) ---------- */
+.penb{display:inline-flex;align-items:center;margin-left:4px;vertical-align:top;white-space:nowrap;
+  font-size:9.5px;font-weight:900;line-height:1.45;letter-spacing:-.01em;
+  padding:0 4px;border-radius:5px;border:1px solid rgba(255,107,98,.55);
+  background:rgba(255,107,98,.1);color:#FF6B62;cursor:pointer}
+.penb:active{background:rgba(255,107,98,.22)}
+.tbl tr.penopen td{background:rgba(255,107,98,.06)}
+.tbl tr.penrow td{border-top:1px dashed #272B33;border-bottom:1px solid #272B33;
+  background:#141720;text-align:left;padding:8px 10px 9px;vertical-align:top}
+.tbl tr.penrow + tr td{border-top:0}
+.penacc .pt{color:#FF6B62;font-size:11px;font-weight:900;letter-spacing:-.01em;line-height:1.4;word-break:keep-all}
+.penacc .pr{margin-top:3px;color:#98A0AB;font-size:11px;line-height:1.5;word-break:keep-all}
+.penacc .pp{color:#C6CDD6;font-weight:800}
+.penacc .ps{margin-top:3px;color:#6E7681;font-size:10px;line-height:1.45;word-break:keep-all}
+.penacc .pi + .pi{margin-top:7px;padding-top:7px;border-top:1px solid #20242B}
+@media(max-width:360px){.penb{font-size:9px;padding:0 3px;margin-left:3px}}
+
 /* ---------- tabs ---------- */
 .tabs{display:flex;gap:5px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}
 .tabwrap{display:flex;flex:0 0 auto;gap:5px;margin:0 auto;padding:0 1px}
@@ -409,6 +426,11 @@ nav svg{color:var(--dim2)}
 .h2hc .tm{display:block;font-size:10px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .h2hc .cv{position:absolute;right:8px;top:10px;color:var(--dim2);display:block;line-height:1}
 .h2hc .cv svg{width:9px;height:9px}
+/* 이번 시즌 엔트리에 없는 선수(연도 알약으로 넘겼을 때): 카드는 그대로 두고 '미출전'으로 표기한다 */
+.h2hc.miss{border-style:dashed;border-color:#343A44;background:#1A1D24}
+.h2hc.miss .cd{color:var(--dim2)}
+.h2hmiss{color:#7C8594;font-size:11px;line-height:1.5;font-weight:700;text-align:left;
+  padding:0 12px 11px;word-break:keep-all}
 .h2hvs{display:grid;place-items:center;font-size:9px;font-weight:900;color:var(--dim2);letter-spacing:.04em}
 .h2htools{display:flex;gap:6px;justify-content:center;padding:0 10px 11px}
 .h2htool{font-size:10.5px;font-weight:800;color:var(--dim);background:#1A1D24;border:1px solid var(--line);
@@ -570,7 +592,7 @@ var GP_KO=[
   [/swiss/i,'스위스'],[/luxembourg/i,'룩셈부르크'],[/swedish/i,'스웨덴'],[/moroccan/i,'모로코']
 ];
 
-var S={year:CUR_YEAR,view:'race',round:0,session:'race',standingTab:'driver',driverId:null,driverCode:null,gridMode:'race',driverTab:'search',h2hA:null,h2hB:null,h2hYear:null,autoHome:true,
+var S={year:CUR_YEAR,view:'race',round:0,session:'race',standingTab:'driver',driverId:null,driverCode:null,gridMode:'race',driverTab:'search',h2hA:null,h2hB:null,h2hYear:null,h2hManual:false,autoHome:true,
   statMode:'season',statYears:3,statMetric:'pole'};
 /* autoHome: 앱을 처음 열었거나 제목(홈)을 눌렀을 때만 true. 최신 경기 첫 렌더에서
    '지금 시각 기준 가장 최근에 끝난 세션'을 골라 넣고 곧바로 false로 내린다(사용자가 직접 고른 뒤에는 건드리지 않는다). */
@@ -2875,6 +2897,73 @@ function gridReasonMap(race,mode){
   var k=gridReasonKey(race,mode);
   return k ? (GRID_REASONS[k]||null) : null;
 }
+
+/* ---------------- 레이스·스프린트 결과 패널티 ----------------
+   '연도-라운드-race' / '연도-라운드-sprint' 키, 값은 드라이버 코드별 배열.
+   항목: tag(배지 문구) · type(패널티 종류) · when(적용 시점) · reason(사유) · pos(순위 변동, 없으면 생략) · src(출처)
+   공식 FIA 스튜어드 결정문·F1 공식 결과에서 확인된 것만 넣는다. 데이터만 추가하면 표에 그대로 표시된다. */
+var PENALTIES={
+  /* 2026 R23 아부다비 GP */
+  '2026-23-race':{
+    NOR:[{tag:'+5s',type:'5초 타임 패널티',when:'경기 후',
+      reason:'트랙 이탈 후 이득 유지 (T6–7 시케인). 러셀의 추월이 정당해 순서를 내줬어야 함',
+      pos:'P4 → P5',src:'FIA 스튜어드 결정문 Doc 62'}]
+  }
+};
+/* 현재 표의 연도·라운드·종류에 해당하는 PENALTIES 키(없으면 null) */
+function penaltyKey(race,mode){
+  if(!race || race.round==null || race.round==='' || !mode) return null;
+  return String(S.year)+'-'+String(race.round)+'-'+mode;
+}
+/* 드라이버 코드 오른쪽에 붙는 패널티 배지 HTML(2개까지, 나머지는 +N) */
+function penBadges(list,key,code){
+  if(!list || !list.length || !key) return '';
+  var h='',i,n=Math.min(list.length,2);
+  for(i=0;i<n;i++){
+    h+='<span class="penb" data-act="pen" data-pen="'+esc(key)+'" data-code="'+esc(code)+'" role="button" tabindex="0"'+
+      ' aria-expanded="false" aria-label="'+esc((list[i].type||'패널티')+' 사유 보기')+'">'+esc(list[i].tag||'패널티')+'</span>';
+  }
+  if(list.length>2){
+    h+='<span class="penb" data-act="pen" data-pen="'+esc(key)+'" data-code="'+esc(code)+'" role="button" tabindex="0"'+
+      ' aria-expanded="false" aria-label="'+esc('패널티 '+(list.length-2)+'건 더 보기')+'">+'+esc(list.length-2)+'</span>';
+  }
+  return h;
+}
+/* 행 바로 아래에 펼쳐지는 페널티 사유 아코디언: 한 번에 하나만 열린다 */
+function closePenAcc(){
+  var ex=document.querySelectorAll('table.tbl tr.penrow'),i;
+  for(i=0;i<ex.length;i++) if(ex[i].parentNode) ex[i].parentNode.removeChild(ex[i]);
+  var op=document.querySelectorAll('table.tbl tr.penopen');
+  for(i=0;i<op.length;i++){
+    op[i].classList.remove('penopen');
+    var b=op[i].querySelector('.penb[aria-expanded="true"]');
+    if(b) b.setAttribute('aria-expanded','false');
+  }
+}
+function togglePenalty(el){
+  if(!el) return;
+  var tr=el.closest?el.closest('tr'):null;
+  if(!tr || !tr.parentNode) return;
+  var key=el.getAttribute('data-pen')||'',code=el.getAttribute('data-code')||'';
+  var m=PENALTIES[key]||null,list=m?m[code]:null;
+  if(!list || !list.length) return;
+  var wasOpen=tr.classList.contains('penopen');
+  closePenAcc();
+  if(wasOpen) return;
+  var body='',i,p;
+  for(i=0;i<list.length;i++){
+    p=list[i];
+    body+='<div class="pi"><div class="pt">'+esc(p.type||'패널티')+(p.when?' · '+esc(p.when):'')+'</div>'+
+      '<div class="pr">'+esc(p.reason||'')+(p.pos?' <span class="pp">· '+esc(p.pos)+'</span>':'')+'</div>'+
+      (p.src?'<div class="ps">출처: '+esc(p.src)+'</div>':'')+'</div>';
+  }
+  var row=document.createElement('tr');
+  row.className='penrow';
+  row.innerHTML='<td colspan="5"><div class="penacc">'+body+'</div></td>';
+  tr.parentNode.insertBefore(row,tr.nextSibling);
+  tr.classList.add('penopen');
+  el.setAttribute('aria-expanded','true');
+}
 /* 지금 표에 그려진 그리드 종류 */
 function currentGridMode(){
   var d=GRID.data,r=GRID.race||{};
@@ -3008,6 +3097,8 @@ function winSum(label,row){
 }
 function raceTable(rows,race,label,dotd){
   var h='',i,row,pc,win=rows[0];
+  var pkey=penaltyKey(race,(label==='스프린트')?'sprint':'race');   /* 레이스·스프린트 결과에만 패널티 배지 */
+  var ptable=pkey?(PENALTIES[pkey]||null):null;
   var dIdx=(label==='레이스')?dotdWinnerIndex(rows,dotd):-1;   /* DOTD는 그랑프리 레이스에만 */
   var held=rows.some(function(r){return r.status;});
   h+='<div class="card pad"><div class="summary"><span>'+label+' 결과</span>'+backBtn()+'<span class="sp"></span>'+
@@ -3019,6 +3110,8 @@ function raceTable(rows,race,label,dotd){
     var tw='';
     if(row.flrank===1) tw+='<span class="fl">FL</span>';
     if(i===dIdx) tw+='<span class="dotd">DOTD</span>';
+    var pl=(ptable && row.code)?ptable[row.code]:null;
+    if(pl && pl.length) tw+=penBadges(pl,pkey,row.code);
     var tcell=esc(t);
     if(row.flrank===1 && row.fl) tcell+='<span class="flt">'+esc(row.fl)+'</span>';
     h+='<tr class="'+pc.cls+'"><td class="p">'+pc.txt+'</td>'+
@@ -3720,25 +3813,62 @@ function h2hCompute(st,races,raceMap,qualiMap,aId,bId){
 }
 function h2hPickCard(side,d,col){
   if(!d) return '<div class="h2hc"><span class="cd">—</span></div>';
-  return '<button class="h2hc" data-act="h2hSheet" data-side="'+side+'" aria-label="'+(side==='a'?'왼쪽':'오른쪽')+' 드라이버 선택">'+
+  var miss=!!d.missing;
+  return '<button class="h2hc'+(miss?' miss':'')+'" data-act="h2hSheet" data-side="'+side+'" aria-label="'+(side==='a'?'왼쪽':'오른쪽')+' 드라이버 선택">'+
     '<span class="bar" style="background:'+col+'"></span>'+
     '<span class="cv">'+CARET_SVG+'</span>'+
-    '<span class="cd">'+esc(d.code||'')+'</span>'+
+    '<span class="cd">'+esc(miss?'—':(d.code||''))+'</span>'+
     '<span class="nm">'+esc(d.full||'')+'</span>'+
-    '<span class="tm" style="color:'+col+'">'+esc(teamKo(d.teamId,d.team))+'</span></button>';
+    '<span class="tm" style="color:'+(miss?'#7C8594':col)+'">'+esc(miss?(S.year+' 시즌 미출전'):teamKo(d.teamId,d.team))+'</span></button>';
 }
-function h2hScoreRow(label,va,vb,colA,colB){
-  var tot=va+vb,pa=tot?Math.round(va/tot*100):50;
-  var onA=tot?(va>=vb):false,onB=tot?(vb>va):false;
+/* 스코어 행: 한쪽이 그 시즌 미출전이면 값을 '—'로, 바는 회색으로 빈다 */
+function h2hScoreRow(label,va,vb,colA,colB,missA,missB){
+  var na=(missA||va==null),nb=(missB||vb==null);
+  var tot=(na||nb)?0:(va+vb),pa=tot?Math.round(va/tot*100):50;
+  var onA=(!na&&!nb&&tot)?(va>=vb):false,onB=(!na&&!nb&&tot)?(vb>va):false;
   var sz='font-size:16px';
+  var bar=(na||nb)?'<i style="width:100%;background:#2A2F38"></i>':
+    '<i style="width:'+pa+'%;background:'+colA+'"></i><i style="width:'+(100-pa)+'%;background:'+colB+'"></i>';
   return '<div class="h2hrow"><div class="h2htop">'+
-    '<span class="v" style="'+sz+';'+(onA?'color:#fff':'color:var(--dim)')+'">'+va+'</span>'+
+    '<span class="v" style="'+sz+';'+(onA?'color:#fff':'color:var(--dim)')+'">'+(na?'—':va)+'</span>'+
     '<span class="lb">'+label+'</span>'+
-    '<span class="v r" style="'+sz+';'+(onB?'color:#fff':'color:var(--dim)')+'">'+vb+'</span></div>'+
-    '<div class="h2hbar">'+
-      '<i style="width:'+pa+'%;background:'+(tot?colA:'#2A2F38')+'"></i>'+
-      '<i style="width:'+(100-pa)+'%;background:'+(tot?colB:'#2A2F38')+'"></i>'+
-    '</div></div>';
+    '<span class="v r" style="'+sz+';'+(onB?'color:#fff':'color:var(--dim)')+'">'+(nb?'—':vb)+'</span></div>'+
+    '<div class="h2hbar">'+bar+'</div></div>';
+}
+/* 이번 시즌 엔트리에 없는 선수 카드용 최소 정보(이름·코드).
+   연도 알약으로 넘겼을 때 '그 해에 없다'고 표기하려면 이름은 알아야 하므로,
+   지금까지 불러온 어느 시즌의 스탠딩스 → 내장 시즌 스탠딩스 → 한글 이름표 순서로 찾는다. */
+var DRV_META={};
+function rememberDrivers(list){
+  if(!list) return;
+  for(var i=0;i<list.length;i++){ var d=list[i]; if(d&&d.driverId) DRV_META[d.driverId]=d; }
+}
+function h2hMeta(id){
+  if(!id) return null;
+  var m=DRV_META[id]||null,i,j,k,years=[String(CACHE.year)],ps=CACHE.seasons||{};
+  if(!m){
+    for(k in ps) years.push(k);
+    for(i=0;i<years.length&&!m;i++){
+      var E=embSeason(years[i]); if(!E) continue;
+      var lists=E.driverStandings||[],rows=(lists[lists.length-1]||{}).DriverStandings||[];
+      for(j=0;j<rows.length;j++){
+        var d=(rows[j]||{}).Driver||{};
+        if(d.driverId===id){ m=normStandRow(rows[j]); break; }
+      }
+    }
+  }
+  return {driverId:id,code:(m&&m.code)||'',full:(m&&m.full)||DRV_KO_FULL[id]||id,name:(m&&m.name)||'',
+    teamId:'',team:'',points:null,missing:true};
+}
+/* 미출전 안내 문장용 이름: 한글 이름표가 있으면 그것을 쓴다 */
+function h2hKoNameA(d){
+  var ko=DRV_KO_FULL[(d||{}).driverId];
+  return ko||((d||{}).full||'');
+}
+function josaNeun(name){
+  var s=String(name||''),c=s.charCodeAt(s.length-1);
+  if(c<0xAC00||c>0xD7A3) return '는';
+  return ((c-0xAC00)%28)===0?'는':'은';
 }
 /* 1:1 비교 카드 머리글의 시즌 넘기기 알약
    표시 범위: 내장 시즌 데이터가 있는 H2H_YMIN ~ H2H_YMAX 사이에서만 노출한다.
@@ -3756,7 +3886,8 @@ function h2hYearNav(){
   return h?'<span class="h2hyr">'+h+'</span>':'';
 }
 /* 알약으로 시즌을 넘긴다: 보던 탭(드라이버)·서브탭(1:1 비교)을 그대로 두고 그 해 스코어로 다시 그린다.
-   비교 선수는 renderH2H의 S.h2hYear!==S.year 로직이 그 시즌 1위 vs 2위로 자동 재설정한다. */
+   사용자가 직접 고른 두 선수(S.h2hManual)는 그 해 엔트리에 없더라도 유지되고(미출전 표기),
+   그렇지 않으면 renderH2H가 그 시즌 1위 vs 2위로 재설정한다. */
 function h2hSwitchYear(y){
   if(H2HBUSY||!y||y===S.year||y<H2H_YMIN||y>H2H_YMAX) return;
   if(Date.now()-H2HAT<350) return;   /* 두 번 튀는 탭 방지 */
@@ -3782,40 +3913,58 @@ function renderH2H(){
     var list=st.drivers||[],ids={},i;
     for(i=0;i<list.length;i++) ids[list[i].driverId]=1;
     if(!list.length) throw new Error(S.year+' 시즌 드라이버 데이터가 없습니다.');
-    /* 연도를 바꾸면 그 시즌 드라이버 챔피언십 1위 vs 2위로 자동 재설정한다.
-       같은 연도 안에서의 수동 선택·좌우 바꾸기·팀메이트 비교는 S.year가 그대로면 유지된다. */
-    if(S.h2hYear!==S.year){ S.h2hA=null; S.h2hB=null; S.h2hYear=S.year; }
+    rememberDrivers(list);
+    /* 연도 알약으로 시즌을 넘길 때: 사용자가 직접 고른 두 선수(S.h2hManual)는 그 해 엔트리에 없더라도
+       그대로 두고 '미출전'으로 표시한다(자동 대체·리셋 없음).
+       수동 지정이 없거나, 상단 연도 칩·하단 탭 재클릭으로 들어온 경우에만 그 시즌 1·2위로 재설정한다. */
+    if(S.h2hYear!==S.year){
+      if(!S.h2hManual){ S.h2hA=null; S.h2hB=null; }
+      S.h2hYear=S.year;
+    }
     var defA=list[0].driverId,defB=list[1]?list[1].driverId:defA;
     for(i=0;i<list.length;i++){
       if(list[i].pos===1) defA=list[i].driverId;
       else if(list[i].pos===2) defB=list[i].driverId;
     }
-    if(!S.h2hA||!ids[S.h2hA]) S.h2hA=defA;
-    if(!S.h2hB||!ids[S.h2hB]) S.h2hB=defB;
-    if(S.h2hA===S.h2hB&&list.length>1) for(i=0;i<list.length;i++) if(list[i].driverId!==S.h2hA){ S.h2hB=list[i].driverId; break; }
+    if(!S.h2hA) S.h2hA=defA;
+    if(!S.h2hB) S.h2hB=defB;
+    if(!S.h2hManual){
+      if(!ids[S.h2hA]) S.h2hA=defA;
+      if(!ids[S.h2hB]) S.h2hB=defB;
+      if(S.h2hA===S.h2hB&&list.length>1) for(i=0;i<list.length;i++) if(list[i].driverId!==S.h2hA){ S.h2hB=list[i].driverId; break; }
+    }
     var c=h2hCompute(st,races,raceMap,qualiMap,S.h2hA,S.h2hB);
-    var A=c.a,B=c.b;
+    var missA=!c.a,missB=!c.b;
+    var A=c.a||h2hMeta(S.h2hA),B=c.b||h2hMeta(S.h2hB);
     if(!A||!B){
       MAIN.innerHTML=driverSeg()+'<div class="card"><div class="note"><b>드라이버를 불러오지 못했습니다</b>'+S.year+' 시즌 드라이버를 다시 선택해 주세요.</div></div>';
       return;
     }
     var colA=teamColor(A.teamId),colB=teamColor(B.teamId);
-    var sameTeam=!!(A.teamId&&B.teamId&&A.teamId===B.teamId);
+    var sameTeam=!!(!missA&&!missB&&A.teamId&&B.teamId&&A.teamId===B.teamId);
     var colBbar=sameTeam?mixHex(colB,.45):colB;
     var h=driverSeg();
+    /* 이번 시즌 엔트리에 없는 선수가 있으면 카드 아래에 한 줄로 알린다 */
+    var missTxt='';
+    if(missA&&missB) missTxt='두 선수 모두 '+S.year+' 시즌에 출전하지 않았습니다. 다른 선수를 선택해 주세요.';
+    else if(missA||missB){
+      var nm=(missA?h2hKoNameA(A):h2hKoNameA(B));
+      missTxt=nm+josaNeun(nm)+' '+S.year+' 시즌에 출전하지 않았습니다. 다른 선수를 선택해 주세요.';
+    }
     /* 상단 드라이버 선택 카드 */
     h+='<div class="card pad"><div class="h2hpick">'+h2hPickCard('a',A,colA)+
       '<div class="h2hvs">VS</div>'+h2hPickCard('b',B,colB)+'</div>'+
       '<div class="h2htools"><button class="h2htool" data-act="h2hSwap">⇄ 좌우 바꾸기</button>'+
-      '<button class="h2htool" data-act="h2hMate">팀메이트로 비교</button></div></div>';
+      '<button class="h2htool" data-act="h2hMate">팀메이트로 비교</button></div>'+
+      (missTxt?'<div class="h2hmiss">'+esc(missTxt)+'</div>':'')+'</div>';
     /* 시즌 맞대결 스코어: 제목 · 시즌 넘기기 알약 2개 · {n}R 기준이 한 줄 */
     h+='<div class="card pad"><div class="summary"><b>시즌 맞대결 스코어</b><span class="sp"></span>'+
       h2hYearNav()+'<span class="cr">'+c.done+'R 기준</span></div>'+
-      h2hScoreRow('퀄리파잉 맞대결',c.qA,c.qB,colA,colBbar)+
-      h2hScoreRow('레이스 맞대결',c.rA,c.rB,colA,colBbar)+
-      h2hScoreRow('챔피언십 포인트',A.points,B.points,colA,colBbar)+
-      h2hScoreRow('포디움',c.pA,c.pB,colA,colBbar)+
-      h2hScoreRow('패스티스트 랩',c.fA,c.fB,colA,colBbar)+'</div>';
+      h2hScoreRow('퀄리파잉 맞대결',c.qA,c.qB,colA,colBbar,missA||missB,missA||missB)+
+      h2hScoreRow('레이스 맞대결',c.rA,c.rB,colA,colBbar,missA||missB,missA||missB)+
+      h2hScoreRow('챔피언십 포인트',(A.points==null?0:A.points),(B.points==null?0:B.points),colA,colBbar,missA,missB)+
+      h2hScoreRow('포디움',c.pA,c.pB,colA,colBbar,missA,missB)+
+      h2hScoreRow('패스티스트 랩',c.fA,c.fB,colA,colBbar,missA,missB)+'</div>';
     /* 라운드별 성적: 1R ~ 완료된 전체 라운드 */
     var trs='';
     for(i=0;i<c.rows.length;i++){
@@ -3831,7 +3980,7 @@ function renderH2H(){
     h+='<div class="card pad"><div class="summary"><b>라운드별 성적</b><span class="sp"></span>'+
       '<span class="cr">레이스 순위</span></div>'+
       '<table class="tbl h2ht"><thead><tr><th>R</th><th class="d">그랑프리</th>'+
-      '<th class="ca">'+esc(A.code||'')+'</th><th class="cb">'+esc(B.code||'')+'</th></tr></thead><tbody>'+
+      '<th class="ca">'+esc(A.missing?'—':(A.code||''))+'</th><th class="cb">'+esc(B.missing?'—':(B.code||''))+'</th></tr></thead><tbody>'+
       (trs||'<tr><td colspan="4" style="text-align:center;color:var(--dim2);padding:18px">완료된 라운드가 없습니다</td></tr>')+
       '</tbody></table></div>';
     h+='<div class="footnote">'+S.year+' 시즌 완료 라운드 '+c.done+'개 기준 · 두 선수 모두 예선·레이스 기록이 있는 라운드에서 맞대결 집계<br>'+
@@ -3977,12 +4126,13 @@ document.addEventListener('click',function(ev){
   if(!b) return;
   var act=b.getAttribute('data-act');
   try{
-    if(act==='year'){ if(+b.getAttribute('data-year')!==S.year){ GRID.data=null; S.gridMode='race'; S.autoHome=false; if(S.view==='race') BACK=[]; switchYear(+b.getAttribute('data-year')); } }
+    if(act==='year'){ if(+b.getAttribute('data-year')!==S.year){ GRID.data=null; S.gridMode='race'; S.autoHome=false; S.h2hManual=false; if(S.view==='race') BACK=[]; switchYear(+b.getAttribute('data-year')); } }
     else if(act==='home'){
       /* SIMPLY LOVELY 제목: 앱을 처음 열었을 때와 같은 기본 화면으로.
          현재 연도에서는 지금 시각 기준 가장 최근에 끝난 세션으로 자동 진입(autoHome) */
       BACK=[]; GRID.data=null; GRID.race=null; S.gridMode='race';
       S.year=CUR_YEAR; S.view='race'; S.session='race'; S.round=0; S.autoHome=true;
+      S.h2hManual=false;
       S.driverId=null; S.driverCode=null; S.standingTab='driver';
       S.driverTab='search'; S.h2hA=null; S.h2hB=null; closeH2HSheet();
       var qEl=document.getElementById('q'); if(qEl) qEl.value='';
@@ -3996,7 +4146,7 @@ document.addEventListener('click',function(ev){
       if(sameTab){
         GRID.data=null; GRID.race=null; S.gridMode='race';
         S.year=CUR_YEAR; S.view=v; S.round=0; S.session='race';
-        S.driverId=null; S.driverCode=null; closeH2HSheet();
+        S.driverId=null; S.driverCode=null; S.h2hManual=false; closeH2HSheet();
         S.autoHome=(v==='race');   /* 최신 경기: 지금 시각 기준 가장 최근에 끝난 세션으로 */
         render();
         try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){}
@@ -4065,17 +4215,19 @@ document.addEventListener('click',function(ev){
       /* 같은 선수를 반대쪽에서 고르면 자동 스왑 */
       if(side==='a'){ if(pid===S.h2hB){ S.h2hB=S.h2hA; } S.h2hA=pid; }
       else { if(pid===S.h2hA){ S.h2hA=S.h2hB; } S.h2hB=pid; }
+      S.h2hManual=true;   /* 직접 고른 쌍: 연도 알약으로 시즌을 넘겨도 그대로 유지한다 */
       closeH2HSheet();
       render();
     }
-    else if(act==='h2hSwap'){ var sw=S.h2hA; S.h2hA=S.h2hB; S.h2hB=sw; render(); }
+    else if(act==='h2hSwap'){ var sw=S.h2hA; S.h2hA=S.h2hB; S.h2hB=sw; S.h2hManual=true; render(); }
     else if(act==='h2hMate'){
       getStandings(S.year).then(function(st){
         var mate=teamMateOf(st.drivers||[],S.h2hA);
-        if(mate){ S.h2hB=mate; render(); }
+        if(mate){ S.h2hB=mate; S.h2hManual=true; render(); }
       },function(){});
     }
     else if(act==='gridReason'){ toggleGridReason(b); }
+    else if(act==='pen'){ togglePenalty(b); }
     else if(act==='gridMode'){
       S.gridMode=b.getAttribute('data-mode');
       var sb=document.getElementById('sessBody');
@@ -4094,6 +4246,10 @@ document.addEventListener('keydown',function(ev){
   if(ev.key!=='Enter' && ev.key!==' ') return;
   var t=ev.target;
   if(t && t.closest && t.tagName!=='BUTTON' && t.closest('[data-act="home"]')){
+    ev.preventDefault();
+    t.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+  }
+  else if(t && t.closest && t.tagName!=='BUTTON' && t.closest('[data-act="pen"]')){
     ev.preventDefault();
     t.dispatchEvent(new MouseEvent('click',{bubbles:true}));
   }
