@@ -181,6 +181,8 @@ main{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:10px 12px
 .tbl td{padding:8px;border-top:1px solid #20242B;font-size:12.5px;text-align:right;color:#D3D8DF}
 .tbl tr:first-child td{border-top:0}
 .tbl td.p{width:34px;text-align:center;font-weight:900;color:var(--dim);padding-left:10px;font-size:12px}
+/* 그리드 첫 열(34px)은 PL 배지가 들어와도 넓어지지 않게 배지를 칸 안에 맞춰 그린다 */
+.tbl td.p .pill.pl{padding:1px 1.5px;font-size:9px;letter-spacing:0}
 .tbl td.d{text-align:left;padding-left:6px}
 .tbl tr.p1 td.p{color:var(--gold)}
 .tbl tr.p2 td.p{color:#DCE1E8}
@@ -3356,7 +3358,7 @@ function gridTable(){
   h=head+'<div class="card pad"><div class="summary"><span>'+(mode==='sprint'?'스프린트 ':'')+'스타팅 그리드</span>'+backBtn()+
     '<span class="sp"></span><span class="cr">'+esc(race.circuit||'')+'</span>'+
     (d.provisional&&mode==='race'?'<span class="pill pl">예상</span>':'')+'</div>'+
-    '<table class="tbl"><thead><tr><th>GRID</th><th class="d">드라이버</th><th>'+refLabel+'</th><th>변동</th><th>'+resLabel+'</th></tr></thead><tbody>';
+    '<table class="tbl"><thead><tr><th>G</th><th class="d">드라이버</th><th>'+refLabel+'</th><th>변동</th><th>'+resLabel+'</th></tr></thead><tbody>';
   for(i=0;i<order.length;i++){
     var row=order[i].r;
     var g=+row.grid>0?String(row.grid):'<span class="pill pl">PL</span>';
@@ -3366,7 +3368,7 @@ function gridTable(){
     var cls=gnum===1?'p1':gnum===2?'p2':gnum===3?'p3':'';
     var rs=rmap&&row.code?rmap[row.code]:null;
     h+='<tr class="'+cls+(rs?' grtap':'')+'"'+(rs?' style="cursor:pointer" data-act="gridReason" data-code="'+esc(row.code)+'" aria-expanded="false"':'')+'>'+
-      '<td class="p" style="width:44px;font-size:12.5px">'+g+'</td>'+
+      '<td class="p" style="width:34px;font-size:12.5px">'+g+'</td>'+
       '<td class="d">'+driverCell(row.code,subName(row),row.teamId)+'</td>'+
       '<td style="color:var(--dim)">'+(qp||'—')+'</td>'+
       '<td>'+(mode==='sprint'&&refEmpty?'<span class="delta eq">—</span>':deltaHtml(qp,+row.grid>0?+row.grid:rows.length))+
