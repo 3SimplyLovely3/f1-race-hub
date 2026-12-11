@@ -42,7 +42,8 @@ header{position:sticky;top:0;z-index:40;padding-top:var(--safet);
 .brand h1{margin:0;font-size:17px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 .brand .sub{color:var(--dim2);font-size:9.5px;letter-spacing:.2em;font-weight:800;margin-top:1px}
 .dot{width:6px;height:6px;border-radius:50%;background:#00D26A;box-shadow:0 0 8px #00D26A}
-.years{display:flex;gap:6px;overflow-x:auto;padding:12px 12px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+/* 연도 바는 헤더 밖(본문과 함께 스크롤). header 하단 1px 선 + brand 8px 아래 여백 + years 위 11px = 로고→칩 20px */
+.years{position:relative;z-index:1;display:flex;gap:6px;overflow-x:auto;padding:11px 12px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .years::-webkit-scrollbar{display:none}
 .y{flex:0 0 auto;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#16191F;
   color:var(--dim);font-weight:800;font-size:12.5px;font-variant-numeric:tabular-nums;transition:.15s}
@@ -488,8 +489,8 @@ table.tbl.h2ht th.cb{color:#DCE1E8}
       <div class="sub" id="hsub">FORMULA 1 SEASON CENTER</div>
     </div>
   </div>
-  <div class="years" id="years"></div>
 </header>
+<div class="years" id="years"></div>
 <main id="main"></main>
 <nav>
   <button data-act="nav" data-view="schedule" id="navSchedule">
