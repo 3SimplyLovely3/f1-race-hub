@@ -4407,7 +4407,9 @@ function renderYears(){
     h+='<button class="y'+(YEARS[i]===S.year?' on':'')+'" data-act="year" data-year="'+YEARS[i]+'">'+YEARS[i]+'</button>';
   }
   document.getElementById('years').innerHTML=h;
-  document.getElementById('hsub').textContent=S.year+' SEASON · FORMULA 1';
+  /* 다음 시즌(2027) 일정을 보고 있어도 새해(2027-01-01 KST) 전까지는 상단 부제를 2026로 유지한다 */
+  var hdrYear=(S.year>2026 && Date.now()<Date.parse('2027-01-01T00:00:00+09:00'))?2026:S.year;
+  document.getElementById('hsub').textContent=hdrYear+' SEASON · FORMULA 1';
   var on=document.querySelector('.y.on');
   if(on && on.scrollIntoView) try{on.scrollIntoView({block:'nearest',inline:'center',behavior:'instant'});}catch(e){}
 }
