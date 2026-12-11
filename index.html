@@ -41,11 +41,6 @@ header{position:sticky;top:0;z-index:40;padding-top:calc(var(--safet) + 6px);
 .brand .tt{flex:1;min-width:0}
 .brand h1{margin:0;font-size:14px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 .brand .sub{color:var(--dim2);font-size:9.5px;letter-spacing:.2em;font-weight:800;margin-top:1px}
-.livebtn{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:800;letter-spacing:.06em;
-  color:var(--dim);background:#1A1D24;border:1px solid var(--line);border-radius:999px;padding:5px 9px}
-.livebtn.busy{opacity:.62;pointer-events:none;color:#fff;border-color:#4A505C}
-.livebtn.busy svg{animation:spin .9s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
 .dot{width:6px;height:6px;border-radius:50%;background:#00D26A;box-shadow:0 0 8px #00D26A}
 .years{display:flex;gap:6px;overflow-x:auto;padding:13px 12px 9px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .years::-webkit-scrollbar{display:none}
@@ -492,7 +487,6 @@ table.tbl.h2ht th.cb{color:#DCE1E8}
       <h1>SIMPLY LOVELY</h1>
       <div class="sub" id="hsub">FORMULA 1 SEASON CENTER</div>
     </div>
-    <button class="livebtn" data-act="refresh"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>동기화</button>
   </div>
   <div class="years" id="years"></div>
 </header>
@@ -857,7 +851,7 @@ function jget(url,tries){
 
 /* ============================ 라이브 갱신 ============================ */
 /* 2026 시즌은 내장 CACHE로 즉시 그리고, 새 데이터가 필요할 때만 API로 갱신한다. */
-var SYNC={at:0};   /* '동기화' 버튼을 누른 시각 */
+var SYNC={at:0};   /* 강제 동기화 시각(상단 버튼 제거로 0 고정 — 캐시를 항상 신뢰) */
 var PEND={};       /* 진행 중인 라이브 요청(중복 요청 방지) */
 var QUIET=null;    /* 조용한 재렌더 타이머 */
 
@@ -4463,29 +4457,6 @@ function switchYear(y){
   }).catch(function(e){ renderYears(); MAIN.innerHTML=errBox(e.message||String(e)); });
 }
 
-/* 헤더 '동기화': 내장 데이터를 버리고 라이브 API에서 다시 받는다 */
-function doSync(){
-  var btn=document.querySelector('[data-act="refresh"]');
-  SYNC.at=Date.now();
-  MEM={}; PEND={}; STAT={};
-  dropAppStorage();
-  var keys=Object.keys(SEASONS),i;
-  for(i=0;i<keys.length;i++){
-    var o=SEASONS[keys[i]];
-    o.rounds={}; o.all={}; o.standings=null; o.of1=null; o.races=null;
-  }
-  if(btn) btn.classList.add('busy');
-  var finish=function(){
-    if(btn) btn.classList.remove('busy');
-    try{ render(); }catch(e){}
-  };
-  Promise.all([
-    getRaces(S.year).catch(function(){}),
-    getStandings(S.year).catch(function(){}),
-    getOF1(S.year).catch(function(){})
-  ]).then(finish,finish);
-}
-
 document.addEventListener('click',function(ev){
   var b=ev.target.closest('[data-act]');
   if(!b) return;
@@ -4601,7 +4572,6 @@ document.addEventListener('click',function(ev){
     }
     else if(act==='openDriver'){ S.driverId=b.getAttribute('data-driver'); S.driverCode=b.getAttribute('data-code'); S.view='driver'; render(); }
     else if(act==='retry'){ delete MEM['__']; STAT={}; render(); }
-    else if(act==='refresh'){ doSync(); }
   }catch(e){ /* noop */ }
 });
 document.addEventListener('input',function(ev){
