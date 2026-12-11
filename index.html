@@ -374,7 +374,8 @@ table.tbl.st{table-layout:fixed}
 .dhd .acc{position:absolute;left:0;top:0;bottom:0;width:4px}
 .dhd .nm{font-size:20px;font-weight:900;letter-spacing:-.4px;line-height:1.15}
 .dhd .en{color:var(--dim2);font-size:11px;margin-top:3px;letter-spacing:.06em;font-weight:700}
-.dhd .tm2{display:flex;align-items:center;gap:6px;margin-top:9px;font-size:11.5px;color:var(--dim);font-weight:700}
+.dhd .tm2{display:flex;align-items:center;width:100%;margin-top:3px;font-size:11.5px;color:var(--dim);font-weight:700}
+.dhd .tm2 .yr{margin-left:auto;font-size:12px}
 /* 생년월일 · 국기 국적 */
 .dhd .db{margin-top:3px;font-size:11px;font-weight:700;color:var(--dim);letter-spacing:.01em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -543,6 +544,8 @@ var TEAM_KO={mercedes:'메르세데스',ferrari:'페라리',mclaren:'맥라렌',
   haas:'하스',audi:'아우디',cadillac:'캐딜락',racing_point:'레이싱 포인트',renault:'르노',toro_rosso:'토로 로소',
   force_india:'포스 인디아',alpha:'알파타우리',lotus_f1:'로터스',manor:'마노',marussia:'마루시아',caterham:'케이터햄',
   brawn:'브라운',toyota:'토요타',bmw_sauber:'BMW 자우버',hrt:'HRT',virgin:'버진',lotus_racing:'로터스'};
+/* 드라이버 상세 헤더의 영문 팀명: Jolpica 컨스트럭터명이 짧게 오는 팀만 정식 영문명으로 보정 */
+var TEAM_EN={red_bull:'Red Bull Racing'};
 var TEAM_COLOR={red_bull:'#3671C6',ferrari:'#E8002D',mercedes:'#27F4D2',mclaren:'#FF8000',aston_martin:'#229971',
   alpine:'#0093CC',williams:'#64C4FF',rb:'#6692FF',alphatauri:'#6692FF',alfa:'#C92D4B',sauber:'#52E252',
   haas:'#B6BABD',audi:'#BB0A30',cadillac:'#C9A227',racing_point:'#F596C8',renault:'#FFF500',toro_rosso:'#469BFF',
@@ -972,6 +975,7 @@ function normRaceRow(r){
   var ptxt=r.positionText||String(r.position||'');
   return {
     pos:num(r.position),posText:ptxt,code:d.code||String(d.driverId||'').slice(0,3).toUpperCase(),
+    number:(r.number==null?'':String(r.number)),
     driverId:d.driverId||'',name:lastName(d),full:fullName(d),
     teamId:c.constructorId||'',team:c.name||'',
     grid:r.grid,laps:r.laps,status:r.status||'',
@@ -3936,7 +3940,7 @@ function renderDriver(){
     var d=null,i;
     for(i=0;i<st.drivers.length;i++) if(st.drivers[i].driverId===did) d=st.drivers[i];
     var racesDone=races.filter(isDone);
-    var wins=0,podiums=0,poles=0,rows='',spWins=0,points=0,fls=0,lastTeamId='',lastTeam='';
+    var wins=0,podiums=0,poles=0,rows='',spWins=0,points=0,fls=0,lastTeamId='',lastTeam='',lastNum='';
     var fbDob='',fbNat='';          /* 순위데이터에 생년월일·국적이 없을 때 결과 데이터에서 보충 */
     var cells=[],part=0;            /* part: 그 시즌에 실제로 엔트리가 있었던 라운드 수(레이스 결과·예선·스프린트 중 하나라도 있으면 카운트 → DNS·DNF·DNQ·DSQ 포함) */
     for(i=0;i<races.length;i++){
@@ -3949,6 +3953,7 @@ function renderDriver(){
       var sPos=ss?num(ss.position):0,sPts=ss?num(ss.points):0,sGrid=ss?num(ss.grid):0;
       var qPos=qq?num(qq.position):0;
       if(rr&&rr.Constructor&&rr.Constructor.constructorId){ lastTeamId=rr.Constructor.constructorId; lastTeam=rr.Constructor.name||''; }
+      if(rr&&rr.number) lastNum=String(rr.number);   /* 그 시즌 실제 레이스 출전 번호 */
       if(rr&&!fbDob&&rr.dob) fbDob=rr.dob;
       if(rr&&!fbNat&&rr.nat) fbNat=rr.nat;
       if(rPos===1) wins++;
@@ -3981,6 +3986,10 @@ function renderDriver(){
     var teamId=(d&&d.teamId)||lastTeamId,teamName=(d&&d.team)||lastTeam;
     var displayName=(d&&(DRV_KO_FULL[d.driverId]||d.full))||S.driverCode||did;
     var enName=(d&&d.full)||'';
+    /* 선수 번호: 시즌 레이스 출전 번호 → 순위 데이터의 등록 번호 순으로, 둘 다 없으면 생략(# 없이 숫자만) */
+    var dNum=String(lastNum||(d&&d.permanent)||'');
+    var dCode=String((d&&d.code)||S.driverCode||'');
+    var teamEn=TEAM_EN[teamId]||teamName||teamId||'';
     var pos=d?d.pos:'—',pts=d?d.points:points;
     /* 생년월일 · 국기 국적 (없는 항목은 빼고, 둘 다 없으면 줄 자체를 생략) */
     var dob=(d&&d.dob)||fbDob,nat=(d&&d.nationality)||fbNat,metaBits=[];
@@ -3990,8 +3999,8 @@ function renderDriver(){
     var h='<button class="back" data-act="nav" data-view="search">‹ 검색으로</button>'+
       '<div class="card"><div class="dhd"><div class="acc" style="background:'+teamColor(teamId)+'"></div>'+
       '<div class="nm">'+esc(displayName)+'</div>'+
-      '<div class="en">'+esc(enName)+' · '+esc((d&&d.code)||S.driverCode||'')+'</div>'+metaLine+
-      '<div class="tm2"><span class="bar" style="background:'+teamColor(teamId)+';height:12px"></span>'+esc(teamKo(teamId,teamName))+' · '+S.year+' 시즌</div></div>'+
+      '<div class="en">'+esc(enName)+' · '+esc(dCode)+(dNum?' · '+esc(dNum):'')+'</div>'+metaLine+
+      '<div class="tm2"><span>'+esc(teamEn)+'</span><span class="yr">'+S.year+' 시즌</span></div></div>'+
       '<div class="stats">'+
         '<div class="stat"><div class="v">'+esc(pos)+'</div><div class="k">순위</div></div>'+
         '<div class="stat"><div class="v">'+esc(pts)+'</div><div class="k">포인트</div></div>'+
