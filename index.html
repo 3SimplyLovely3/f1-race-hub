@@ -3358,7 +3358,7 @@ function gridTable(){
   h=head+'<div class="card pad"><div class="summary"><span>'+(mode==='sprint'?'스프린트 ':'')+'스타팅 그리드</span>'+backBtn()+
     '<span class="sp"></span><span class="cr">'+esc(race.circuit||'')+'</span>'+
     (d.provisional&&mode==='race'?'<span class="pill pl">예상</span>':'')+'</div>'+
-    '<table class="tbl"><thead><tr><th>G</th><th class="d">드라이버</th><th>'+refLabel+'</th><th>변동</th><th>'+resLabel+'</th></tr></thead><tbody>';
+    '<table class="tbl fx"><colgroup><col style="width:34px"><col><col style="width:42px"><col style="width:52px"><col style="width:62px"></colgroup><thead><tr><th>G</th><th class="d">드라이버</th><th>'+refLabel+'</th><th>변동</th><th>'+resLabel+'</th></tr></thead><tbody>';
   for(i=0;i<order.length;i++){
     var row=order[i].r;
     var g=+row.grid>0?String(row.grid):'<span class="pill pl">PL</span>';
@@ -3368,7 +3368,7 @@ function gridTable(){
     var cls=gnum===1?'p1':gnum===2?'p2':gnum===3?'p3':'';
     var rs=rmap&&row.code?rmap[row.code]:null;
     h+='<tr class="'+cls+(rs?' grtap':'')+'"'+(rs?' style="cursor:pointer" data-act="gridReason" data-code="'+esc(row.code)+'" aria-expanded="false"':'')+'>'+
-      '<td class="p" style="width:34px;font-size:12.5px">'+g+'</td>'+
+      '<td class="p">'+g+'</td>'+
       '<td class="d">'+driverCell(row.code,subName(row),row.teamId)+'</td>'+
       '<td style="color:var(--dim)">'+(qp||'—')+'</td>'+
       '<td>'+(mode==='sprint'&&refEmpty?'<span class="delta eq">—</span>':deltaHtml(qp,+row.grid>0?+row.grid:rows.length))+
@@ -3426,7 +3426,7 @@ function raceTable(rows,race,label,dotd){
   var held=rows.some(function(r){return r.status;});
   h+='<div class="card pad"><div class="summary"><span>'+label+' 결과</span>'+backBtn()+'<span class="sp"></span>'+
      winSum('우승',win)+'</div>';
-  h+='<table class="tbl"><thead><tr><th>P</th><th class="d">드라이버</th><th>랩</th><th>기록 / 상태</th><th>PTS</th></tr></thead><tbody>';
+  h+='<table class="tbl fx"><colgroup><col style="width:34px"><col><col style="width:40px"><col style="width:102px"><col style="width:40px"></colgroup><thead><tr><th>P</th><th class="d">드라이버</th><th>랩</th><th>기록 / 상태</th><th>PTS</th></tr></thead><tbody>';
   for(i=0;i<rows.length;i++){
     row=rows[i];pc=posCell(row);
     var t=raceStatusText(row,win&&win.laps);
