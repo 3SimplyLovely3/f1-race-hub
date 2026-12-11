@@ -4499,6 +4499,7 @@ document.addEventListener('click',function(ev){
         GRID.data=null; GRID.race=null; S.gridMode='race';
         S.year=CUR_YEAR; S.view=v; S.round=0; S.session='race';
         S.driverId=null; S.driverCode=null; S.h2hManual=false; S.h2hA=null; S.h2hB=null; closeH2HSheet();
+        S.standingTab='driver'; S.driverTab='search';   /* 순위·드라이버 서브탭도 첫 화면으로 */
         S.autoHome=(v==='race');   /* 최신 경기: 지금 시각 기준 가장 최근에 끝난 세션으로 */
         render();
         try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){}
