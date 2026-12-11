@@ -3756,7 +3756,7 @@ function statSeasonHTML(){
     var rows='',i;
     for(i=0;i<st.rounds.length;i++){
       var o=st.rounds[i];
-      rows+='<tr><td class="sr">'+o.round+'</td><td class="sg">'+esc(o.name)+'</td>'+
+      rows+='<tr><td class="sr">'+o.round+'</td><td class="sg">'+esc(statGpLabel(o.name))+'</td>'+
         '<td>'+statDrv(o.pole)+'</td><td>'+statDrv(o.win)+'</td><td>'+statBadge(o)+'</td></tr>';
     }
     if(!rows) return '<div class="secttl">폴 포지션 · 우승 기록</div>'+noteBox(S.year+' 시즌 기록 없음','아직 종료된 그랑프리가 없습니다. 경기가 끝나면 폴·우승 기록이 표시됩니다.');
