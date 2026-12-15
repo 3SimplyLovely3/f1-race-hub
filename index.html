@@ -214,6 +214,8 @@ main{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:10px 12px
 /* 값 색만 예외: 3위 이내는 var(--txt) 그대로, 그 외 #D3D8DF, 포인트 0은 흐리게 */
 .rdl .pc.vd{color:#D3D8DF}
 .rdl .pc.zero{color:var(--dim2)}
+/* PTS 숫자: 획득 포인트는 금색(2026-12-15 선님 확정), 0점은 위 .zero 흐린 색 그대로 */
+.rdl .pc.pt{color:#FFD24A}
 .drv{display:flex;align-items:center;gap:7px;min-width:0}
 .bar{width:3px;height:20px;border-radius:2px;flex:0 0 3px}
 .code{font-weight:900;font-size:12.5px;letter-spacing:.03em}
@@ -4141,14 +4143,14 @@ function renderDriver(){
         h+='<div class="pline"><span class="spl">SPRINT</span><div class="pd">'+
           rdCell(esc(c.sGrid?String(c.sGrid):'—'),' vd')+
           rdCell(esc(sTxt),c.sPos&&c.sPos<=3?'':' vd')+
-          rdCell(c.sPts,c.sPts?'':' zero')+'</div></div>'+
+          rdCell(c.sPts,c.sPts?' pt':' zero')+'</div></div>'+
           '<div class="pdiv"></div>';
       }
       /* 아랫줄(스프린트 없는 행은 이 한 줄뿐): 본선 Q·결과·PTS */
       h+='<div class="pline"><div class="pd">'+
         rdCell(esc(c.qPos?String(c.qPos):'—'),' vd')+
         rdCell(esc(rTxt),c.rPos&&c.rPos<=3?'':' vd')+
-        rdCell(c.rPts,c.rPts?'':' zero')+'</div></div>';
+        rdCell(c.rPts,c.rPts?' pt':' zero')+'</div></div>';
       h+='</div></div>';
     }
     h+='</div>';
